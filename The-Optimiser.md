@@ -29,46 +29,35 @@ In order to optimise the RETE graph we need to be able to combine two chains.  T
   <tbody>
     <tr>
       <td align='center'>1 </td>
-      <td><code>0: {:c1, :c2, :c3, :c4}[:fsm1_transition] -&gt; end</font></code> </td>
-      <td><code>{:c1, :c2, :c3, :c4}[:fsm2_transition]</code> </td>
-      <td><code>0: {:c1, :c2, :c3, :c4}[:fsm1_transition, :fsm2_transition] -&gt; end</code> </td>
+      <td>0: {c1, c2, c3, c4}[t1] -&gt; end</td>
+      <td>{c1, c2, c3, c4}[t2]</td>
+      <td>0: {c1, c2, c3, c4}[t1, t2] -&gt; end</td>
     </tr>
     <tr>
       <td align='center'>2 </td>
-      <td><code>0: {:c1, :c2, :c3, :c4}[:fsm1_transition] -&gt; end</code> </td>
-      <td><code>{:c1, :c2}[:fsm2_transition]</code> </td>
-      <td><code>0: {:c1, :c2}[:fsm2_transition] -&gt; [1]</code><br><code>1: {:c3, :c4}[:fsm1_transition] -&gt; end</code> </td>
+      <td>0: {c1, c2, c3, c4}[t1] -&gt; end</td>
+      <td>{c1, c2}[t2]</td>
+      <td>0: {c1, c2}[t2] -&gt; [1]<br />
+          1: {c3, c4}[t1] -&gt; end
+      </td>
     </tr>
     <tr>
       <td align='center'>3 </td>
-      <td><code>0: {:c1, :c2}[:fsm1_transition] -&gt; end</code> </td>
-      <td><code>{:c1, :c2, :c3, :c4}[:fsm2_transition]</code> </td>
-      <td><code>0: {:c1, :c2}[:fsm1_transition] -&gt; [1]</code><br><code>1: {:c3, :c4}[:fsm2_transition] -&gt; end</code> </td>
+      <td>0: {c1, c2}[t1] -&gt; end</td>
+      <td>{c1, c2, c3, c4}[t2]</td>
+      <td>0: {c1, c2}[t1] -&gt; [1]<br />
+          1: {c3, c4}[t2] -&gt; end
+      </td>
+    </tr>
+    <tr>
+      <td align='center'>4</td>
+      <td>0: {c1, c2, c3, c4}[t1] -&gt; end</td>
+      <td>{c1, c2, c5, c6}[t2]</td>
+      <td>0: {c1, c2}[] -> [1,2]<br />
+          1: {c3, c4}[t1] -> end<br />
+          2: {c5, c6}[t2] -> end
+       </td>
     </tr>
   </tbody>
 </table>
 
-| Rule | Source                                                 | Merged With                                  | Produces                                                                 |
-| ---- | ------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------ |
-|    1 | ```0: {:c1, :c2, :c3, :c4}[:fsm1_transition] -> end``` | ```{:c1, :c2, :c3, :c4}[:fsm2_transition]``` | ```0: {:c1, :c2, :c3, :c4}[:fsm1_transition, :fsm2_transition] -> end``` |
-|    2 | ```0: {:c1, :c2, :c3, :c4}[:fsm1_transition] -> end``` | ```{:c1, :c2}[:fsm2_transition]```           | ```0: {:c1, :c2}[:fsm2_transition] -> [1]```<br>```1: {:c3, :c4}[:fsm1_transition] -> end``` |
-|    3 | ```0: {:c1, :c2}[:fsm1_transition] -> end```           | ```{:c1, :c2, :c3, :c4}[:fsm2_transition]``` | ```0: {:c1, :c2}[:fsm1_transition] -> [1]```<br>```1: {:c3, :c4}[:fsm2_transition] -> end``` |
-
-### Rule 1
-
-
-    
-
-    # 
-    # merged with
-    # 
-    # becomes
-    # 
-    #
-    # 0: {:c1, :c2, :c3, :c4}[:fsm1_transition][:fsm1_transition] -> end
-    # merged with
-    # {:c1, :c2, :c5, :c6}[:fsm2_transition]
-    # becomes
-    # 0: {:c1, :c2}[] -> [1,2]
-    # 1: {:c3, :c4}[:fsm1_transition] -> end
-    # 2: {:c5, :c6}[:fsm2_transition] -> end

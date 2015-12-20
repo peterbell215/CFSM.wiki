@@ -1,4 +1,6 @@
-One of the key intentions in our implementation of CFSM was to ensure that events would be processed as efficiently as possible. The other was to ensure that complex rules could be constructed to influence whether an event can trigger a transition of states. To support these design aims, a simplified RETE graph (simplified that is compared to the orginal RETE algorithm) is generated for each ```Event``` type. This RETE graph shows the tests that need to be conducted on an event to cause state machines to transition.  Let's assume a simple state transition description for a telephone system.  Extensions can be dialled internally even if the user is not logged in:
+# The RETE Graph
+
+One of the key design intentions in our implementation of CFSM was to ensure that events would be processed as efficiently as possible. The other was to ensure that complex rules could be constructed to influence whether an event can trigger a transition of states. To support these design aims, a simplified RETE graph (simplified that is compared to the orginal RETE algorithm) is generated for each ```Event``` type. This RETE graph shows the tests that need to be conducted on an event to determine which state machines should transition to which states.  Let's assume a simple state transition description for a telephone system.  Extensions can be dialled internally even if the user is not logged in:
 
 ```ruby
 class Telephone < CFSM
@@ -31,8 +33,20 @@ class Telephone < CFSM
 end
 ```
 
- jjj
- 
+This can be represented by the following graph:
+
+![Branching Rete Graph](branching_RETE_graph.png)
+
+In this example, we evaluate the first test: whether the FSMs state is ```:nothing_happening```.  If this is the case we push on the RETE execution engine's execution stack the left and right node branch.  We then pop the left branch's first node where we evaluate whether the event's ```orig``` is ```:internal```.  If so, we move to the second condition: whether the FSM's user is set to ```:none```.  Assuming this also holds, then we transition the FSM to the state ```:ringing```.  If a condition is not met, or we reach the leaf node, we pop from the stack the right branch's condition node.  Again we evaluate this, and transition if the condition is met.
+
+## The RETE array
+In reality, usually a number of conditions need to be evaluated under AND for a transition to happen.  Therefore, each step in our RETE program contains a list of conditions under AND that must be evaluated for the RETE engine to continue down the path.  We also store the lot in an array for simpler manipulation.  Therefore, our previous example actually becomes:
+
+![Branching Rete Array](branching_RETE_array.png)
+
+There is one final addition to the RETE array.  There may be multiple entry points: For example, we might have a state ```:in_call```.  If the user receives a second call, we might choose to provide some feedback that a call is waiting.  Therefore we would have a related RETE graph where the first node would be ```FSM.state==:in_call```.  To support this, the RETE graph array holds a list of start nodes.  These are pushed onto the stack in exactly the same way as the addresses for ```Next```.
+
+
 
 
  
